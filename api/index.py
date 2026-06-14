@@ -1,12 +1,24 @@
 from flask import Flask, jsonify, render_template_string
 from src.storage import load_data
 
-# Importa a função de clima direto do seu arquivo weather.py
+# Importa as funções reais de clima do seu weather.py e monta o dicionário que o HTML espera
 try:
-    # Ajuste o nome 'obter_dados_clima' para o nome real da função que você criou no seu src/weather.py
-    from src.weather import obter_dados_clima 
+    from src.weather import get_current_temperature, hydration_tip_by_weather
+    
+    def obter_dados_clima():
+        try:
+            temp = get_current_temperature()
+            recomendacao = hydration_tip_by_weather(temp)
+            condicao = "Quente" if temp >= 30 else "Agradável"
+            return {
+                "temperatura": temp,
+                "condicao": condicao,
+                "recomendacao": recomendacao
+            }
+        except Exception:
+            # Fallback caso a API externa do Open-Meteo falhe ou dê timeout
+            return {"temperatura": 25, "condicao": "Agradável", "recomendacao": "Mantenha sua hidratação normal."}
 except ImportError:
-    # Caso o nome mude, criamos esse fallback temporário para não quebrar o deploy
     def obter_dados_clima():
         return {"temperatura": 25, "condicao": "Agradável", "recomendacao": "Mantenha sua hidratação normal."}
 
