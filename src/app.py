@@ -28,6 +28,19 @@ def reset_progress():
     save_data(data)
     return data
 
+# Nova funcionalidade do seu colega: Calcula e salva a meta ideal baseada no peso do usuário
+def calcular_meta_ideal(peso_kg: float):
+    if peso_kg <= 0:
+        raise ValueError("O peso deve ser maior que zero.")
+    
+    # Regra da OMS: 35ml de água por quilo
+    nova_meta = int(peso_kg * 35)
+    
+    data = load_data()
+    data["goal"] = nova_meta
+    save_data(data)
+    return nova_meta
+
 def exibir_status_banco():
     limpar_tela()
     print("=== Status Atual de Hidratação ===")
@@ -54,10 +67,11 @@ def menu_principal():
         limpar_tela()
         print("=== Hydrate+ ===")
         print("1 - Adicionar água")
-        print("2 - Definir meta")
+        print("2 - Definir meta manualmente")
         print("3 - Ver status")
         print("4 - Ver clima e dica de hidratação")
         print("5 - Zerar consumo diário (Reset)")
+        print("6 - Calcular Meta Ideal por Peso (Nova!)")
         print("0 - Sair")
         
         escolha = input("\nEscolha: ")
@@ -102,7 +116,6 @@ def menu_principal():
             input("\nPressione Enter para voltar ao menu...")
             
         elif escolha == "5":
-            # Essa será a chamada oficial da rota do seu colega
             limpar_tela()
             print("=== Zerar Consumo ===")
             confirmar = input("Tem certeza que deseja zerar o consumo de hoje? (s/n): ")
@@ -111,6 +124,18 @@ def menu_principal():
                 print("\n🔄 Sucesso! O seu consumo diário foi zerado no Supabase.")
             else:
                 print("\nOperação cancelada.")
+            input("\nPressione Enter para voltar ao menu...")
+            
+        elif escolha == "6":
+            limpar_tela()
+            print("=== Calcular Meta Ideal por Peso ===")
+            try:
+                peso = float(input("Digite o seu peso atual (em kg): "))
+                meta_calculada = calcular_meta_ideal(peso)
+                print(f"\n🎯 Com base no seu peso, sua meta ideal calculada é: {meta_calculada}ml!")
+                print("✅ Nova meta sincronizada e salva com sucesso no Supabase.")
+            except ValueError as e:
+                print(f"\n❌ Erro: {e}")
             input("\nPressione Enter para voltar ao menu...")
             
         elif escolha == "0":
