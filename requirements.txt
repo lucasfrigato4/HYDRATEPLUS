@@ -1,4 +1,7 @@
-pytest
-ruff
-requests
-flask
+supabase>=2.4.0
+requests==2.31.0
+python-dotenv==1.0.1
+flask==3.0.2
+pytest==8.0.2
+ruff==0.3.0
+websockets>=14.0,<15.0
