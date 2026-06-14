@@ -1,20 +1,29 @@
-from flask import Flask
-
-from src.weather import get_current_temperature, hydration_tip_by_weather
+from flask import Flask, jsonify
+from src.storage import load_data
 
 app = Flask(__name__)
 
-
-@app.route("/")
+@app.route('/')
 def home():
-    temperature = get_current_temperature()
-    tip = hydration_tip_by_weather(temperature)
+    return jsonify({
+        "message": "Bem-vindo à API do Hydrate+",
+        "status": "Operante"
+    })
 
-    return f"""
-    <h1>💧 HydratePlus</h1>
-    <h2>Recomendação de hidratação com API pública</h2>
-    <p><strong>Temperatura atual:</strong> {temperature}°C</p>
-    <p>{tip}</p>
-    <hr>
-    <p>Projeto desenvolvido em Python com integração à API Open-Meteo.</p>
-    """
+@app.route('/api/status', methods=['GET'])
+def get_status():
+    try:
+        data = load_data()
+        return jsonify({
+            "success": True,
+            "data": {
+                "consumido_ml": data["consumed"],
+                "meta_ml": data["goal"],
+                "progresso_porcentagem": (data["consumed"] / data["goal"] * 100) if data["goal"] > 0 else 0
+            }
+        }), 200
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500

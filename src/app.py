@@ -1,71 +1,124 @@
+import os
 from src.storage import load_data, save_data
 from src.weather import get_current_temperature, hydration_tip_by_weather
 
-def add_water(amount):
-    if amount <= 0:
-        raise ValueError("Quantidade inválida")
+def limpar_tela():
+    os.system('cls' if os.name == 'nt' else 'clear')
 
+def add_water(volume: int):
+    if volume <= 0:
+        raise ValueError("O volume deve ser maior que zero.")
     data = load_data()
-    data["consumed"] += amount
+    data["consumed"] += volume
     save_data(data)
     return data
 
-def set_goal(goal):
-    if goal <= 0:
-        raise ValueError("Meta inválida")
-
+def set_goal(nova_meta: int):
+    if nova_meta <= 0:
+        raise ValueError("A meta deve ser maior que zero.")
     data = load_data()
-    data["goal"] = goal
+    data["goal"] = nova_meta
     save_data(data)
+    return data
 
-def show_status():
+# Nova função de Reset que seu colega vai implementar
+def reset_progress():
     data = load_data()
-    consumed = data["consumed"]
-    goal = data["goal"]
+    data["consumed"] = 0
+    save_data(data)
+    return data
 
-    percentage = (consumed / goal) * 100
+def exibir_status_banco():
+    limpar_tela()
+    print("=== Status Atual de Hidratação ===")
+    try:
+        data = load_data()
+        consumido = data["consumed"]
+        meta = data["goal"]
+        
+        porcentagem = (consumido / meta * 100) if meta > 0 else 0
+        
+        print(f"\n💧 Água consumida hoje: {consumido}ml")
+        print(f"🎯 Sua meta diária: {meta}ml")
+        print(f"📈 Progresso: {porcentagem:.1f}% do objetivo concluído.")
+        
+        if consumido >= meta:
+            print("\n🎉 Excelente! Você atingiu sua meta diária de hidratação!")
+        else:
+            print(f"\nFaltam {meta - consumido}ml para você atingir seu objetivo. Beba água!")
+    except Exception as e:
+        print(f"\n❌ Erro ao buscar dados: {e}")
 
-    print(f"\n💧 Consumo: {consumed}ml / {goal}ml ({percentage:.2f}%)")
-
-    if consumed < goal:
-        print("⚠️ Você ainda não atingiu sua meta!")
-    else:
-        print("✅ Meta atingida! Parabéns!")
-
-def menu():
+def menu_principal():
     while True:
-        print("\n=== Hydrate+ ===")
+        limpar_tela()
+        print("=== Hydrate+ ===")
         print("1 - Adicionar água")
         print("2 - Definir meta")
         print("3 - Ver status")
         print("4 - Ver clima e dica de hidratação")
+        print("5 - Zerar consumo diário (Reset)")
         print("0 - Sair")
-
-        op = input("Escolha: ")
-
-        if op == "1":
-            amt = int(input("Quantidade (ml): "))
-            add_water(amt)
-
-        elif op == "2":
-            goal = int(input("Nova meta (ml): "))
-            set_goal(goal)
-
-        elif op == "3":
-            show_status()
         
-        elif op == "4":
-            temperature = get_current_temperature()
-            tip = hydration_tip_by_weather(temperature)
-
-            print(f"\n🌡️ Temperatura atual: {temperature}°C")
-            print(tip)
-
-        elif op == "0":
+        escolha = input("\nEscolha: ")
+        
+        if escolha == "1":
+            limpar_tela()
+            print("=== Adicionar Água ===")
+            try:
+                ml = int(input("Quantos ml de água você bebeu? "))
+                add_water(ml)
+                print(f"\n✅ Sucesso! {ml}ml registrados com sucesso.")
+            except ValueError as e:
+                print(f"\n❌ Erro: {e}")
+            input("\nPressione Enter para voltar ao menu...")
+            
+        elif escolha == "2":
+            limpar_tela()
+            print("=== Definir Meta ===")
+            try:
+                meta = int(input("Qual sua nova meta diária (em ml)? "))
+                set_goal(meta)
+                print(f"\n✅ Nova meta de {meta}ml definida com sucesso!")
+            except ValueError as e:
+                print(f"\n❌ Erro: {e}")
+            input("\nPressione Enter para voltar ao menu...")
+            
+        elif escolha == "3":
+            exibir_status_banco()
+            input("\nPressione Enter para voltar ao menu...")
+            
+        elif escolha == "4":
+            limpar_tela()
+            print("=== Clima e Dica de Hidratação ===")
+            try:
+                print("Buscando dados de clima em tempo real...")
+                temp = get_current_temperature()
+                dica = hydration_tip_by_weather(temp)
+                print(f"\n🌍 Temperatura atual na sua região: {temp}°C")
+                print(f"💡 Dica do Hydrate+: {dica}")
+            except Exception as e:
+                print(f"\n❌ Não foi possível obter o clima: {e}")
+            input("\nPressione Enter para voltar ao menu...")
+            
+        elif escolha == "5":
+            # Essa será a chamada oficial da rota do seu colega
+            limpar_tela()
+            print("=== Zerar Consumo ===")
+            confirmar = input("Tem certeza que deseja zerar o consumo de hoje? (s/n): ")
+            if confirmar.lower() == 's':
+                reset_progress()
+                print("\n🔄 Sucesso! O seu consumo diário foi zerado no Supabase.")
+            else:
+                print("\nOperação cancelada.")
+            input("\nPressione Enter para voltar ao menu...")
+            
+        elif escolha == "0":
+            print("\nAté logo! Mantenha-se hidratado. 💧")
             break
-
         else:
-            print("Opção inválida")
+            print("\n❌ Opção inválida!")
+            input("\nPressione Enter para tentar novamente...")
 
 if __name__ == "__main__":
-    menu()
+    menu_principal()
