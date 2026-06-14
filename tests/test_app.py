@@ -1,5 +1,5 @@
 import pytest
-from src.app import add_water, set_goal, reset_progress
+from src.app import add_water, set_goal, reset_progress, calcular_meta_ideal
 
 def test_add_water():
     # Testa se adicionar água incrementa o valor consumido corretamente
@@ -37,3 +37,12 @@ def test_exibir_status_banco(capsys):
     exibir_status_banco()
     captured = capsys.readouterr()
     assert "Status" in captured.out
+
+def test_calcular_meta_ideal_sucesso():
+    # Testa se um peso de 70kg retorna corretamente 2450ml (70 * 35)
+    assert calcular_meta_ideal(70.0) == 2450
+
+def test_calcular_meta_ideal_erro_peso_invalido():
+    # Garante que pesos menores ou iguais a zero disparam erro
+    with pytest.raises(ValueError):
+        calcular_meta_ideal(-5)
